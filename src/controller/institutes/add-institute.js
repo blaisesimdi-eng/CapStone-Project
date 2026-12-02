@@ -111,8 +111,7 @@ const instituteData = (payload) => {
         lga: joi.string(),
         city: joi.string(),
         address: joi.string(),
-      })
-      .required(),
+      }),
     leaderId: joi.string(),
   });
 

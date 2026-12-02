@@ -1,6 +1,5 @@
 const bcrypt = require("bcrypt");
-const jwt = require("jsonwebtoken");
-const dotenv = require("dotenv");
+
 require("dotenv").config();
 
 const joi = require("joi");
@@ -103,23 +102,12 @@ const leadersData = (payload) => {
   const schema = joi.object({
     headName: joi.string().required(),
     headTitle: joi.string().required(),
-        passWord: joi.string().required(),
-
   });
 
   const { error, value } = schema.validate(payload);
   return { error, value };
 };
 
-const loginLeadersData = (payload) => {
-  const schema = joi.object({
-    headName: joi.string().required(),
-    headTitle: joi.string().required(),
-    passWord: joi.string().required(),
-  });
-  const { error, value } = schema.validate(payload);
-  return { error, value };
-};
 
 const registerLeaders = async (req, res) => {
   const { error, value } = leadersData(req.body);
@@ -141,10 +129,8 @@ const registerLeaders = async (req, res) => {
       data: null,
     });
   }
-  const hashedPassword = await bcrypt.hash(value.passWord, 10);
   const newleader = await leaders.create({
     ...value,
-  passWord: hashedPassword,
   });
 
   return res.status(201).json({
@@ -156,58 +142,5 @@ const registerLeaders = async (req, res) => {
     },
   });
 };
-const loginLeaders = async (req, res) => {
-  const { error, value } = loginLeadersData(req.body);
-  if (error) {
-    console.log(error);
-    return res.status(404).json({
-      status: res.statusCode,
-      error: error.details[0],
-      data: null,
-    });
-  }
-  const { headName, headTitle, passWord } = value;
-  const validUser = await leaders.findOne({
-    headTitle: value.headTitle,
-  });
-  if (!validUser) {
-    return res.status(400).json({
-      status: res.statusCode,
-      message: "Input valid user credentials",
-      data: null,
-    });
-  }
-  const isValidPassword = await bcrypt.compare(passWord, validUser.passWord);
-  if (!isValidPassword) {
-    return res.status(400).json({
-      status: res.statusCode,
-      message: "Input valid user credentials",
-      data: null,
-    });
-  }
 
-  const token = jwt.sign(
-    {
-      id: validUser.id,
-      headName: validUser.headName,
-    },
-    process.env.JWT_SECRET,
-    { expiresIn: process.env.JWT_EXPIRES_IN },
-  );
-  // if (role.toLowerCase().trim() !== validUser.role.toLowerCase().trim()) {
-  //   return res.status(403).json({
-  //     status: res.statusCode,
-  //     message: "Input correct credentials",
-  //     data: null,
-  //   });
-  // }
-  return res.status(200).json({
-    message: "Leader logged in succesfully",
-    data: {
-      id: validUser._id,
-      name: validUser.headName,
-      token,
-    },
-  });
-};
-module.exports = { registerLeaders, loginLeaders };
+module.exports = registerLeaders;

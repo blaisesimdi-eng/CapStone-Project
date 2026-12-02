@@ -1,8 +1,7 @@
 const express = require("express");
-const {
-  registerLeaders,
-  loginLeaders,
-} = require("../controller/leaders/register-leaders");
+const 
+  registerLeaders
+ = require("../controller/leaders/register-leaders");
 const {getLeader, getOneLeader} = require("../controller/leaders/get-leaders");
 const authorizeRole = require("../middleware/role-acess");
 const authtenticate = require("../middleware/authtenticate");
@@ -14,10 +13,7 @@ router.get("/", (req, res) => {
   });
 });
 router.post("/register", registerLeaders);
-router.post(
-  "/login",
-  loginLeaders,
-);
+
 router.get("/getLeader", authtenticate, getLeader);
 
 router.get("/getLeader/:id", authtenticate, authorizeRole("admin"), getOneLeader

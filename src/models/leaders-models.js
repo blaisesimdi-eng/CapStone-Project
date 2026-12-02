@@ -3,8 +3,7 @@ const { Schema } = mongoose;
 const LeadersSchema = new Schema(
   {
     headName: { type: String },
-    headTitle: { type: String },
-    
+    headTitle: {type: String},
   },
   {
     timestamps: true,
