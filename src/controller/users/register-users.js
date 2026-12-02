@@ -23,6 +23,7 @@ const loginUserData = (payload) => {
   const schema = joi.object({
     contactEmail: joi.string().required(),
     role: joi.string().required(),
+    passWord:joi.string().required(),
   });
   const { error, value } = schema.validate(payload);
   return { error, value };
@@ -74,7 +75,7 @@ const loginUser = async (req, res) => {
       data: null,
     });
   }
-  const { firstName, lastName, passWord, contactEmail } = value;
+  const { firstName, lastName, passWord, contactEmail,role } = value;
   const validUser = await user.findOne({
     contactEmail: value.contactEmail,
   });
@@ -104,13 +105,13 @@ const loginUser = async (req, res) => {
     process.env.JWT_SECRET,
     { expiresIn: process.env.JWT_EXPIRES_IN },
   );
-  if (role.toLowerCase().trim() !== validUser.role.toLowerCase().trim()) {
-    return res.status(403).json({
-      status: res.statusCode,
-      message: "Input correct credentials",
-      data: null,
-    });
-  }
+  // if (role.toLowerCase().trim() !== validUser.role.toLowerCase().trim()) {
+  //   return res.status(403).json({
+  //     status: res.statusCode,
+  //     message: "Input correct credentials",
+  //     data: null,
+  //   });
+  // }
   return res.status(200).json({
     message: "User logged in succesfully",
     data: {

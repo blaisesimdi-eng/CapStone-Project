@@ -91,7 +91,7 @@ const getOneInstitute = async (req, res) => {
 };
 
 const updateInstitute = async (req, res) => {
-  const authorId = new Types.ObjectId(req.params.id);
+  const authorId = new Types.ObjectId(req.authorId.id);
   const id = req.params.id;
   const {
     institutionName,
@@ -102,16 +102,8 @@ const updateInstitute = async (req, res) => {
   } = req.body;
   console.log("Institution updated");
   delete req.body._id;
-  const validAuthor = await institutions.findById(req.authorId).lean();
-
-  if (!validAuthor) {
-    return res.status(403).json({
-      status: res.statusCode,
-      message: "Sorry you are not authorized on this route.",
-      data: null,
-    });
-  }
-  const instituteExists = await institutions.findOne({ _id: id, authorId });
+ const query = req.role === "admin" ?{_id:id} : {_id: id, authorId};
+  const instituteExists = await institutions.findOne(query);
   if (!instituteExists) {
     return res.status(404).json({
       status: res.statusCode,
@@ -142,7 +134,7 @@ const replaceInstitute = async (req, res) => {
   const id = req.params.id;
   const { owner, programs, contactEmail, contactPhone } = req.body;
   console.log("Replaced done sucessfully");
-  const uni = await institutions.findByIdAndReplace(id, req.body, {
+  const uni = await institutions.findByIdAndUpdate(id, req.body, {
     runValidators: true,
     returnDocument: "after",
   });

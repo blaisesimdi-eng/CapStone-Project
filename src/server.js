@@ -105,10 +105,10 @@ const connectDb = require("./config/helper.js");
 connectDb();
 app.use(express.json());
 app.use(logger);
-app.use("/", institutionRoute);
-app.use("/", leadersRoute);
-app.use("/", userRoute);
-app.use("/", locationRoute);
+app.use("/institution", institutionRoute);
+app.use("/leaders", leadersRoute);
+app.use("/user", userRoute);
+app.use("/location", locationRoute);
 app.get("/", (req, res) => {
   res.json({
     message: "Welcome to Capstone Project:)",

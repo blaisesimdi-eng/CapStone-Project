@@ -103,7 +103,8 @@ const leadersData = (payload) => {
   const schema = joi.object({
     headName: joi.string().required(),
     headTitle: joi.string().required(),
-    passWord: joi.string().required,
+        passWord: joi.string().required(),
+
   });
 
   const { error, value } = schema.validate(payload);
@@ -131,7 +132,7 @@ const registerLeaders = async (req, res) => {
     });
   }
   const headTitleExists = await leaders.findOne({
-    headName: value.headName,
+    headTitle: value.headTitle,
   });
   if (headTitleExists) {
     return res.status(409).json({
@@ -143,7 +144,7 @@ const registerLeaders = async (req, res) => {
   const hashedPassword = await bcrypt.hash(value.passWord, 10);
   const newleader = await leaders.create({
     ...value,
-    passWord: hashedPassword,
+  passWord: hashedPassword,
   });
 
   return res.status(201).json({
